@@ -97,6 +97,8 @@ services:
       SLSKD_SLSK_PASSWORD: ${SLSK_PASSWORD}
       SLSKD_USERNAME: slskd
       SLSKD_PASSWORD: ${SLSKD_WEB_PASSWORD}
+      SLSKD_API_KEYS_0_KEY: ${SLSKD_API_KEY}
+      SLSKD_API_KEYS_0_ROLE: ReadWrite
       SLSKD_DOWNLOADS_DIR: /downloads
       SLSKD_REMOTE_CONFIGURATION: "true"
     volumes:
