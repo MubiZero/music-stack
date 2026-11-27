@@ -24,8 +24,13 @@ services:
       # Разрешить настройку транскодирования из веб-интерфейса
       ND_ENABLETRANSCODINGCONFIG: "true"
     volumes:
-      - ${MUSIC_PATH}:/music:ro
-      - ${NAVIDROME_DATA}:/data
+      - type: bind
+        source: /home/orca/data/music
+        target: /music
+        read_only: true
+      - type: bind
+        source: /home/orca/data/navidrome
+        target: /data
     labels:
       # Coolify / Traefik: домен берётся из переменной окружения NAVIDROME_DOMAIN
       - "traefik.enable=true"
@@ -47,7 +52,9 @@ services:
       # можно включить, чтобы пропускать мастер первичной настройки
       MALOJA_SKIP_SETUP: "true"
     volumes:
-      - ${MALOJA_DATA}:/data
+      - type: bind
+        source: /home/orca/data/maloja
+        target: /data
     labels:
       # Coolify / Traefik: домен берётся из переменной окружения MALOJA_DOMAIN
       - "traefik.enable=true"
