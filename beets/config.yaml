@@ -1,0 +1,35 @@
+directory: /music
+library: /data/library.db
+import:
+  move: no
+  copy: no
+  write: yes
+  log: /data/import.log
+
+plugins:
+  - fetchart
+  - embedart
+  - lastgenre
+  - lyrics
+  - replaygain
+  - mbsync
+  - info
+  - duplicates
+
+fetchart:
+  auto: yes
+  sources: itunes coverart amazon wikipedia
+
+embedart:
+  auto: yes
+
+lastgenre:
+  source: track
+
+lyrics:
+  auto: yes
+  sources: lrclib genius
+
+replaygain:
+  backend: ffmpeg
+  targetlevel: -18

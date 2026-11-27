@@ -1,0 +1,27 @@
+# Lidarr - отдельный compose-файл, подключается опционально.
+# Отвечает за автоматический поиск и докачку новых релизов любимых
+# артистов (аналог "Новинки для вас").
+services:
+  lidarr:
+    image: linuxserver/lidarr:latest
+    container_name: lidarr
+    restart: unless-stopped
+    ports:
+      - "8686:8686"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Europe/Moscow
+    volumes:
+      - ${LIDARR_DATA}:/config
+      # Музыкальная библиотека должна быть доступна на запись,
+      # чтобы Lidarr мог раскладывать и переименовывать скачанные треки
+      - ${MUSIC_PATH}:/music:rw
+      - ${LIDARR_DOWNLOADS}:/downloads
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.lidarr.rule=Host(`${LIDARR_DOMAIN}`)"
+      - "traefik.http.routers.lidarr.entrypoints=https"
+      - "traefik.http.routers.lidarr.tls=true"
+      - "traefik.http.routers.lidarr.tls.certresolver=letsencrypt"
+      - "traefik.http.services.lidarr.loadbalancer.server.port=8686"

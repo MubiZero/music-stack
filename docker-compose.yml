@@ -1,0 +1,58 @@
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    restart: unless-stopped
+    ports:
+      - "4533:4533"
+    environment:
+      ND_LOGLEVEL: info
+      ND_SESSIONTIMEOUT: 24h
+      ND_BASEURL: ""
+      # Last.fm - скробблинг и обложки артистов
+      ND_LASTFM_ENABLED: "true"
+      ND_LASTFM_APIKEY: ${LASTFM_API_KEY}
+      ND_LASTFM_SECRET: ${LASTFM_SECRET}
+      # ListenBrainz - встроенная поддержка с Navidrome 0.52+
+      ND_LISTENBRAINZ_ENABLED: "true"
+      # Общий флаг скробблинга (и Last.fm, и ListenBrainz)
+      ND_SCROBBLING_ENABLED: "true"
+      # Spotify используется только для получения обложек через Navidrome,
+      # НЕ для стриминга музыки
+      ND_SPOTIFY_ID: ${SPOTIFY_CLIENT_ID}
+      ND_SPOTIFY_SECRET: ${SPOTIFY_CLIENT_SECRET}
+      # Разрешить настройку транскодирования из веб-интерфейса
+      ND_ENABLETRANSCODINGCONFIG: "true"
+    volumes:
+      - ${MUSIC_PATH}:/music:ro
+      - ${NAVIDROME_DATA}:/data
+    labels:
+      # Coolify / Traefik: домен берётся из переменной окружения NAVIDROME_DOMAIN
+      - "traefik.enable=true"
+      - "traefik.http.routers.navidrome.rule=Host(`${NAVIDROME_DOMAIN}`)"
+      - "traefik.http.routers.navidrome.entrypoints=https"
+      - "traefik.http.routers.navidrome.tls=true"
+      - "traefik.http.routers.navidrome.tls.certresolver=letsencrypt"
+      - "traefik.http.services.navidrome.loadbalancer.server.port=4533"
+
+  maloja:
+    image: krateng/maloja:latest
+    container_name: maloja
+    restart: unless-stopped
+    ports:
+      - "42010:42010"
+    environment:
+      MALOJA_DATA_DIRECTORY: /data
+      # После первого запуска и настройки пароля администратора
+      # можно включить, чтобы пропускать мастер первичной настройки
+      MALOJA_SKIP_SETUP: "true"
+    volumes:
+      - ${MALOJA_DATA}:/data
+    labels:
+      # Coolify / Traefik: домен берётся из переменной окружения MALOJA_DOMAIN
+      - "traefik.enable=true"
+      - "traefik.http.routers.maloja.rule=Host(`${MALOJA_DOMAIN}`)"
+      - "traefik.http.routers.maloja.entrypoints=https"
+      - "traefik.http.routers.maloja.tls=true"
+      - "traefik.http.routers.maloja.tls.certresolver=letsencrypt"
+      - "traefik.http.services.maloja.loadbalancer.server.port=42010"
