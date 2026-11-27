@@ -55,6 +55,70 @@ services:
       - "traefik.http.services.maloja.loadbalancer.server.port=42010"
       - "traefik.docker.network=coolify"
 
+  droppedneedle:
+    image: droppedneedle/droppedneedle:latest
+    container_name: droppedneedle
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      UMASK: "027"
+      PORT: "8688"
+      TZ: Asia/Dushanbe
+      SLSKD_DOWNLOADS_PATH: /data/slskd/complete
+      TRUSTED_PROXY_IPS: "*"
+    volumes:
+      - type: bind
+        source: /home/orca/data/droppedneedle/config
+        target: /app/config
+      - type: bind
+        source: /home/orca/data/droppedneedle/cache
+        target: /app/cache
+      - type: bind
+        source: /home/orca/data
+        target: /data
+    networks:
+      - coolify
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.droppedneedle.rule=Host(`needle.cool.mubi.dev`)"
+      - "traefik.http.routers.droppedneedle.entrypoints=https"
+      - "traefik.http.routers.droppedneedle.tls=true"
+      - "traefik.http.routers.droppedneedle.tls.certresolver=letsencrypt"
+      - "traefik.http.services.droppedneedle.loadbalancer.server.port=8688"
+      - "traefik.docker.network=coolify"
+
+  slskd:
+    image: slskd/slskd:0.25.1
+    container_name: slskd
+    restart: unless-stopped
+    environment:
+      SLSKD_SLSK_USERNAME: ${SLSK_USERNAME}
+      SLSKD_SLSK_PASSWORD: ${SLSK_PASSWORD}
+      SLSKD_DOWNLOADS_DIR: /downloads
+      SLSKD_REMOTE_CONFIGURATION: "true"
+    volumes:
+      - type: bind
+        source: /home/orca/data/slskd/config
+        target: /app
+      - type: bind
+        source: /home/orca/data/slskd/complete
+        target: /downloads
+      - type: bind
+        source: /home/orca/data/music
+        target: /share
+        read_only: true
+    networks:
+      - coolify
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.slskd.rule=Host(`slskd.cool.mubi.dev`)"
+      - "traefik.http.routers.slskd.entrypoints=https"
+      - "traefik.http.routers.slskd.tls=true"
+      - "traefik.http.routers.slskd.tls.certresolver=letsencrypt"
+      - "traefik.http.services.slskd.loadbalancer.server.port=5030"
+      - "traefik.docker.network=coolify"
+
 networks:
   coolify:
     external: true
