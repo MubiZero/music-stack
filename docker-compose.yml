@@ -7,13 +7,8 @@ services:
       ND_LOGLEVEL: info
       ND_SESSIONTIMEOUT: 24h
       ND_BASEURL: ""
-      ND_LASTFM_ENABLED: "true"
-      ND_LASTFM_APIKEY: ${LASTFM_API_KEY}
-      ND_LASTFM_SECRET: ${LASTFM_SECRET}
       ND_LISTENBRAINZ_ENABLED: "true"
       ND_SCROBBLING_ENABLED: "true"
-      ND_SPOTIFY_ID: ${SPOTIFY_CLIENT_ID}
-      ND_SPOTIFY_SECRET: ${SPOTIFY_CLIENT_SECRET}
       ND_ENABLETRANSCODINGCONFIG: "true"
     volumes:
       - type: bind
